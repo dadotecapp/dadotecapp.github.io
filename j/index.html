@@ -46,9 +46,9 @@
     <p id="roto" class="suave" hidden>El enlace está incompleto. Pide que te lo manden otra vez.</p>
   </article>
   <div class="botones">
-    <a id="abrir" class="boton principal" hidden>Abrir en Dadoteca</a>
-    <p id="ordenador" hidden>Para guardarlo, abre este enlace en tu móvil Android.</p>
+    <a id="abrir" class="boton principal">Abrir en Dadoteca</a>
     <button id="copiar" class="boton" type="button">Copiar enlace</button>
+    <p id="ordenador" class="suave" hidden>Dadoteca es para móviles Android: ábrelo desde el tuyo.</p>
     <p id="pegar" class="suave" role="status" hidden>Copiado. En la app, pégalo en Amigos, «Importar la de un amigo».</p>
   </div>
   <p class="ayuda">¿No tienes la app? <a href="https://play.google.com/store/apps/details?id=com.mafdes.dadoteca">Dadoteca en Google Play</a></p>
@@ -81,12 +81,8 @@
   }
   mostrar().catch(() => { $('roto').hidden = false; document.querySelector('.botones').hidden = true; });
 
-  if (/Android/i.test(navigator.userAgent)) {
-    if (/^[\w-]+$/.test(datosDelEnlace)) {
-      $('abrir').href = `dadoteca://j/#${datosDelEnlace}`;
-      $('abrir').hidden = false;
-    }
-  } else $('ordenador').hidden = false;
+  if (/^[\w-]+$/.test(datosDelEnlace)) $('abrir').href = `dadoteca://j/#${datosDelEnlace}`;
+  $('ordenador').hidden = /Android/i.test(navigator.userAgent);
   $('copiar').onclick = async () => { await navigator.clipboard.writeText(location.href); $('pegar').hidden = false; };
 </script>
 </html>
