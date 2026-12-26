@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Un juego en Dadoteca</title>
+<meta property="og:title" content="Te han enviado un juego de mesa">
+<meta property="og:description" content="Ábrelo con Dadoteca.">
+<link rel="icon" href="../dadoteca.svg">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; box-sizing: border-box; background: #101a2f; color: #fff; font: 17px/1.45 system-ui, sans-serif; text-align: center }
+  img { width: 96px } h1 { margin: 0; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere } p { margin: 0; color: #b7c3dc; max-width: 36ch }
+  button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 6px; background: #ff7a1a; color: #101a2f; font: inherit; font-weight: 600 }
+</style>
+<img src="../dadoteca.svg" alt="">
+<h1 id="nombre">Te han enviado un juego</h1>
+<p id="datos"></p>
+<p>Si tienes Dadoteca y no se ha abierto sola, copia el enlace y pégalo en Amigos, "Importar la de un amigo".</p>
+<button id="copiar">Copiar enlace</button>
+<script>
+  // Todo pasa en este navegador: lo que va detrás de # no llega a ningún servidor.
+  const rango = (a, b) => a && b && a !== b ? `${a}–${b}` : a || b;
+  (async () => {
+    const b64 = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const texto = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    const envio = JSON.parse(texto), juego = envio.juegos.at(-1);
+    nombre.textContent = juego.nombre;
+    document.title = juego.nombre;
+    const jug = rango(juego.minJug, juego.maxJug), min = rango(juego.minMin, juego.maxMin);
+    datos.textContent = [jug && `${jug} jugadores`, min && `${min} min`, juego.nota && `${envio.de.nombre} le pone un ${juego.nota}`].filter(Boolean).join(', ');
+  })().catch(() => {});
+  copiar.onclick = async () => { await navigator.clipboard.writeText(location.href); copiar.textContent = 'Copiado'; };
+</script>
+</html>
